@@ -1,11 +1,8 @@
+
 (() => {
   'use strict';
 
-  /* =========================================================
-     DATA ACARA
-     Format: [mulai, selesai, judul, ikon, deskripsi]
-     ========================================================= */
-
+  /* DATA RUNDOWN */
   const DAYS = {
     1: {
       date: '2027-01-02',
@@ -40,10 +37,7 @@
     }
   };
 
-  /* =========================================================
-     SELECTOR DAN VARIABEL
-     ========================================================= */
-
+  /* SELECTOR */
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -62,7 +56,7 @@
 
   const pad = (n) => String(n).padStart(2, '0');
 
-  // Waktu acara menggunakan WIB (UTC+7)
+  /* WAKTU ACARA WIB */
   const at = (date, time) =>
     new Date(`${date}T${time.replace('.', ':')}:00+07:00`).getTime();
 
@@ -119,742 +113,397 @@
       `<i style="height:${20 + Math.round(Math.abs(Math.sin((index + 1) * (seed + 2) * .37)) * 80)}%"></i>`
     ).join('');
 
-
-  /* =========================================================
-     MUSIK LATAR MP3 - TORA MARS
-     File MP3 berada satu folder dengan index.html
-     ========================================================= */
-
- /* =====================================================
-   MUSIK LATAR - TORA MARS
-   ===================================================== */
-
-const music = document.getElementById("bgMusic");
-const musicBtn = document.getElementById("musicBtn");
-const musicLabel = document.getElementById("musicLabel");
-const deck = document.getElementById("deck");
-
-// Mengatur tampilan tombol
-function updateMusicDisplay(isPlaying) {
-
-    if (musicBtn) {
-        musicBtn.setAttribute(
-            "aria-pressed",
-            String(isPlaying)
-        );
-    }
-
-    if (musicLabel) {
-        musicLabel.textContent = isPlaying
-            ? "Musik On"
-            : "Musik Off";
-    }
-
-    if (deck) {
-        deck.classList.toggle("is-playing", isPlaying);
-    }
-}
-
-// Tombol musik
-if (music && musicBtn) {
-
-    // Kondisi awal
-    updateMusicDisplay(false);
-
-    musicBtn.addEventListener("click", async function () {
-
-        try {
-
-            if (music.paused) {
-                await music.play();
-            } else {
-                music.pause();
-            }
-
-        } catch (error) {
-
-            console.error("Musik gagal diputar:", error);
-
-        }
-
-    });
-
-    // Saat musik mulai diputar
-    music.addEventListener("play", function () {
-        updateMusicDisplay(true);
-    });
-
-    // Saat musik dihentikan
-    music.addEventListener("pause", function () {
-        updateMusicDisplay(false);
-    });
-
-}
-
-  /* =========================================================
-     RENDER RUNDOWN
-     ========================================================= */
-
+  /* RENDER RUNDOWN */
   function render() {
-
-    if (!timeline || !panel || !progBar) {
-      console.error('Elemen rundown tidak ditemukan.');
-      return;
-    }
-
     const data = DAYS[day];
+    const current = liveIndex(day);
 
-    const live = liveIndex(day);
-
-    const total = data.items.length;
+    $$('.tab').forEach((tab) => {
+      const active = Number(tab.dataset.day) === day;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
 
     panel.dataset.day = day;
+    panel.setAttribute('aria-labelledby', `tab${day}`);
 
-    panel.setAttribute(
-      'aria-labelledby',
-      `tab${day}`
-    );
+    $('#dayhead').innerHTML = `
+      <div>
+        <strong>DAY 0${day}</strong>
+        <p>${data.theme}</p>
+        <span>${data.full}</span>
+      </div>
+    `;
 
-    $('#dayhead').innerHTML =
-      `<strong>DAY 0${day}</strong><p>${data.full}<span>${data.theme} · ${total} agenda</span></p>`;
+    timeline.innerHTML = data.items.map((item, index) => {
+      const [start, end, title, icon, description] = item;
+      const active = index === current;
 
-    timeline.innerHTML = data.items.map(
-      ([start, end, title, icon, desc], index) => `
+      return `
+        <li class="item ${active ? 'on' : ''}" style="--i:${index}">
+          <span class="node">${pad(index + 1)}</span>
 
-      <li class="item" style="--i:${index}">
-
-        <span class="node" aria-hidden="true">
-          ${pad(index + 1)}
-        </span>
-
-        <article class="card">
-
-          <h3>
-
-            <button class="card__btn"
-              type="button"
-              aria-expanded="false"
-              aria-controls="more${index}">
+          <article class="card ${active ? 'open' : ''}">
+            <button class="card__btn" type="button"
+              aria-expanded="${active}"
+              aria-label="Detail ${title}">
 
               <span class="card__icon">
                 <i data-lucide="${icon}"></i>
               </span>
 
               <span class="card__main">
-
                 <span class="card__time">
-                  ${start}–${end}
-
-                  ${index === live
-                    ? '<span class="live">SEKARANG</span>'
-                    : ''}
+                  ${start} – ${end}
+                  ${active ? '<span class="live">LIVE</span>' : ''}
                 </span>
-
-                <span class="card__title">
-                  ${title}
-                </span>
-
-                <span class="card__meta">
-                  ${duration(start, end)}
-                </span>
-
+                <span class="card__title">${title}</span>
+                <span class="card__meta">${duration(start, end)}</span>
               </span>
 
               <i data-lucide="chevron-down" class="chev"></i>
-
             </button>
 
-          </h3>
-
-          <div class="card__more" id="more${index}">
-
-            <div>
-
-              <div class="card__body">
-
-                <p>${desc}</p>
-
-                <div class="wave" aria-hidden="true">
-                  ${wave(index + day)}
+            <div class="card__more">
+              <div>
+                <div class="card__body">
+                  <p>${description}</p>
+                  <div class="wave">${wave(index + day)}</div>
                 </div>
-
               </div>
-
             </div>
+          </article>
+        </li>
+      `;
+    }).join('');
 
-          </div>
-
-        </article>
-
-      </li>
-
-    `).join('');
-
-    progBar.setAttribute(
-      'aria-valuemax',
-      total
-    );
-
-    progBar.innerHTML = data.items.map(
-      ([start, , title], index) => `
-
-        <button type="button"
-          data-i="${index}"
-          aria-label="Agenda ${index + 1}: ${title}, ${start}">
-        </button>
-
-      `
-    ).join('');
-
-    $('#nextDay').innerHTML = day === 1
-      ? 'LANJUT KE DAY 02 <i data-lucide="arrow-right"></i>'
-      : '<i data-lucide="arrow-left"></i> KEMBALI KE DAY 01';
-
-    icons();
-
-    updateProgress();
-  }
-
-
-  /* =========================================================
-     PINDAH HARI
-     ========================================================= */
-
-  function setDay(dayNumber) {
-
-    if (dayNumber === day) return;
-
-    day = dayNumber;
-
-    $$('.tab').forEach((tab) => {
-
-      const isActive =
-        Number(tab.dataset.day) === dayNumber;
-
-      tab.setAttribute(
-        'aria-selected',
-        String(isActive)
-      );
-
-      tab.tabIndex = isActive ? 0 : -1;
-
-    });
-
-    render();
-  }
-
-
-  /* =========================================================
-     PROGRESS RUNDOWN
-     ========================================================= */
-
-  function updateProgress() {
-
-    if (!timeline || !progBar) return;
-
-    const items = $$('.item');
-
-    if (!items.length) return;
-
-    const mark = window.innerHeight * .62;
-
-    let current = 0;
-
-    items.forEach((item, index) => {
-
-      if (item.getBoundingClientRect().top < mark) {
-        current = index;
-      }
-
-    });
-
-    if (
-      window.innerHeight + window.scrollY >=
-      root.scrollHeight - 4
-    ) {
-
-      current = items.length - 1;
-
-    }
-
-    items.forEach((item, index) => {
-
-      item.classList.toggle(
-        'on',
-        index <= current
-      );
-
-    });
-
-    [...progBar.children].forEach((button, index) => {
-
-      button.classList.toggle(
-        'on',
-        index <= current
-      );
-
-    });
-
-    timeline.style.setProperty(
-      '--fill',
-      `${items[current].offsetTop + 40}px`
-    );
+    const currentLabel = current >= 0
+      ? data.items[current][2]
+      : 'Menunggu agenda';
 
     $('#progLabel').textContent =
-      `Agenda ${current + 1} dari ${items.length}`;
+      `Agenda ${current >= 0 ? current + 1 : 0} dari ${data.items.length}`;
 
-    progBar.setAttribute(
-      'aria-valuenow',
-      current + 1
-    );
+    $('#progNow').textContent = currentLabel;
 
-    const live = liveIndex(day);
+    progBar.innerHTML = data.items.map((_, index) => `
+      <button type="button"
+        class="${index <= current ? 'on' : ''}"
+        data-index="${index}"
+        aria-label="Agenda ${index + 1}">
+      </button>
+    `).join('');
 
-    $('#progNow').textContent = live >= 0
-      ? `Sedang berlangsung: ${DAYS[day].items[live][2]}`
-      : DAYS[day].items[current][2];
+    progBar.setAttribute('aria-valuemax', data.items.length);
+    progBar.setAttribute('aria-valuenow', current + 1);
 
+    $('#nextDay').innerHTML = day === 1
+      ? 'LANJUT DAY 02 →'
+      : '← KEMBALI DAY 01';
+
+    icons();
   }
 
+  /* EVENT RUNDOWN */
+  $$('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      day = Number(tab.dataset.day);
+      render();
+    });
+  });
 
-  /* =========================================================
-     COUNTDOWN
-     ========================================================= */
+  $$('.nav__links a[data-day]').forEach((link) => {
+    link.addEventListener('click', () => {
+      day = Number(link.dataset.day);
+      render();
+    });
+  });
 
+  $('#nextDay').addEventListener('click', () => {
+    day = day === 1 ? 2 : 1;
+    render();
+    $('#rundown').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  timeline.addEventListener('click', (event) => {
+    const button = event.target.closest('.card__btn');
+    if (!button) return;
+
+    const card = button.closest('.card');
+    const wasOpen = card.classList.contains('open');
+
+    timeline.querySelectorAll('.card').forEach((item) => {
+      item.classList.remove('open');
+      item.querySelector('.card__btn').setAttribute('aria-expanded', 'false');
+    });
+
+    if (!wasOpen) {
+      card.classList.add('open');
+      button.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  progBar.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-index]');
+    if (!button) return;
+
+    const index = Number(button.dataset.index);
+    const cards = timeline.querySelectorAll('.card');
+
+    cards.forEach((card, i) => {
+      const active = i === index;
+      card.classList.toggle('open', active);
+      card.querySelector('.card__btn')
+        .setAttribute('aria-expanded', String(active));
+    });
+
+    $('#progNow').textContent = DAYS[day].items[index][2];
+    $('#progLabel').textContent =
+      `Agenda ${index + 1} dari ${DAYS[day].items.length}`;
+  });
+
+  /* COUNTDOWN */
   function countdown() {
+    const target = new Date('2027-01-02T12:00:00+07:00').getTime();
+    const difference = target - Date.now();
+    const element = $('#countdown');
 
-    const box = $('#countdown');
+    if (!element) return;
 
-    if (!box) return;
-
-    const left =
-      at(DAYS[1].date, '12.00') - Date.now();
-
-    if (left <= 0) {
-
-      const over =
-        Date.now() > range(2, 7)[1];
-
-      box.innerHTML = `<p>${over
-        ? 'Terima kasih untuk ceritanya!'
-        : 'Makrab sedang berlangsung!'}</p>`;
-
+    if (difference <= 0) {
+      element.innerHTML = '<p>MAKRAB DIMULAI!</p>';
       return;
     }
 
-    const seconds = Math.floor(left / 1000);
+    const days = Math.floor(difference / 86400000);
+    const hours = Math.floor((difference % 86400000) / 3600000);
+    const minutes = Math.floor((difference % 3600000) / 60000);
+    const seconds = Math.floor((difference % 60000) / 1000);
 
-    box.innerHTML = [
-
-      [Math.floor(seconds / 86400), 'hari'],
-
-      [Math.floor(seconds / 3600) % 24, 'jam'],
-
-      [Math.floor(seconds / 60) % 60, 'menit'],
-
-      [seconds % 60, 'detik']
-
-    ].map(([value, label]) =>
-
-      `<div><strong>${pad(value)}</strong><small>${label}</small></div>`
-
-    ).join('');
-
+    element.innerHTML = `
+      <div><strong>${pad(days)}</strong><small>HARI</small></div>
+      <div><strong>${pad(hours)}</strong><small>JAM</small></div>
+      <div><strong>${pad(minutes)}</strong><small>MENIT</small></div>
+      <div><strong>${pad(seconds)}</strong><small>DETIK</small></div>
+    `;
   }
 
+  /* MUSIK */
+  const music = $('#bgMusic');
+  const musicBtn = $('#musicBtn');
+  const deck = $('#deck');
 
-  /* =========================================================
-     DEKORASI EQUALIZER
-     ========================================================= */
-
-  $$('.eq[data-bars]').forEach((eq) => {
-
-    eq.innerHTML = Array.from(
-
-      { length: Number(eq.dataset.bars) },
-
-      () =>
-
-        `<i style="
-          --t:${(.5 + Math.random() * .8).toFixed(2)}s;
-          --d:-${Math.random().toFixed(2)}s;
-          --h:${(.3 + Math.random() * .7).toFixed(2)}
-        "></i>`
-
-    ).join('');
-
+  musicBtn.addEventListener('click', async () => {
+    if (music.paused) {
+      try {
+        await music.play();
+        musicBtn.setAttribute('aria-pressed', 'true');
+        $('#musicLabel').textContent = 'Musik On';
+        deck.classList.add('is-playing');
+        document.body.classList.add('is-playing');
+      } catch (error) {
+        $('#musicLabel').textContent = 'Gagal memutar';
+      }
+    } else {
+      music.pause();
+      musicBtn.setAttribute('aria-pressed', 'false');
+      $('#musicLabel').textContent = 'Musik Off';
+      deck.classList.remove('is-playing');
+      document.body.classList.remove('is-playing');
+    }
   });
 
+  /* NAVIGASI MOBILE */
+  const nav = $('#nav');
+  const burger = $('#burger');
+  const navLinks = $('#navLinks');
 
-  /* =========================================================
-     RUNNING TEXT
-     ========================================================= */
+  burger.addEventListener('click', () => {
+    const opened = nav.classList.toggle('is-open');
+    burger.setAttribute('aria-expanded', String(opened));
+    burger.setAttribute('aria-label', opened ? 'Tutup menu' : 'Buka menu');
+  });
 
-  const words = ['GA BERISIC · GA ASIK']
+  navLinks.addEventListener('click', (event) => {
+    if (event.target.closest('a')) {
+      nav.classList.remove('is-open');
+      burger.setAttribute('aria-expanded', 'false');
+    }
+  });
 
-    .map((word) => `<span>${word} ♪</span>`)
-
-    .join('');
-
+  /* MARQUEE */
   const marquee = $('#marquee');
 
   if (marquee) {
-
-    marquee.innerHTML = words.repeat(8);
-
+    const text = 'MAKRAB BERISIC 2027 ✦ GAK BERISIC GAK ASIK ✦ ';
+    marquee.innerHTML = `<span>${text.repeat(4)}</span><span>${text.repeat(4)}</span>`;
   }
 
+  /* EQUALIZER */
+  $$('[data-bars]').forEach((element) => {
+    const count = Number(element.dataset.bars);
 
-  /* =========================================================
-     EVENT TIMELINE
-     ========================================================= */
+    element.innerHTML = Array.from({ length: count }, (_, index) => {
+      const height = 0.25 + Math.abs(Math.sin(index * .7)) * .75;
+      const speed = .5 + Math.abs(Math.sin(index * .3)) * 1.1;
+      const delay = -(index * .07);
 
-  if (timeline) {
-
-    timeline.addEventListener('click', (event) => {
-
-      const button = event.target.closest('.card__btn');
-
-      if (!button) return;
-
-      const card = button.closest('.card');
-
-      const open = card.classList.toggle('open');
-
-      button.setAttribute(
-        'aria-expanded',
-        String(open)
-      );
-
-      setTimeout(updateProgress, 380);
-
-    });
-
-  }
-
-
-  /* =========================================================
-     KLIK PROGRESS AGENDA
-     ========================================================= */
-
-  if (progBar) {
-
-    progBar.addEventListener('click', (event) => {
-
-      const button = event.target.closest('button');
-
-      if (!button) return;
-
-      const item = $$('.item')[Number(button.dataset.i)];
-
-      if (item) {
-
-        item.scrollIntoView({
-
-          behavior: 'smooth',
-
-          block: 'center'
-
-        });
-
-      }
-
-    });
-
-  }
-
-
-  /* =========================================================
-     TAB HARI
-     ========================================================= */
-
-  const tabs = $$('.tab');
-
-  tabs.forEach((tab) => {
-
-    tab.addEventListener('click', () => {
-
-      setDay(Number(tab.dataset.day));
-
-    });
-
-    tab.addEventListener('keydown', (event) => {
-
-      if (
-        event.key !== 'ArrowLeft' &&
-        event.key !== 'ArrowRight'
-      ) return;
-
-      event.preventDefault();
-
-      const other = tabs.find(
-        (item) => item !== tab
-      );
-
-      if (!other) return;
-
-      setDay(Number(other.dataset.day));
-
-      other.focus();
-
-    });
-
+      return `<i style="--h:${height};--t:${speed}s;--d:${delay}s"></i>`;
+    }).join('');
   });
 
-
-  /* =========================================================
-     TOMBOL NEXT DAY
-     ========================================================= */
-
-  const nextDay = $('#nextDay');
-
-  if (nextDay) {
-
-    nextDay.addEventListener('click', () => {
-
-      setDay(day === 1 ? 2 : 1);
-
-      $('.tabs').scrollIntoView({
-
-        behavior: 'smooth'
-
-      });
-
-    });
-
-  }
-
-
-  /* =========================================================
-     NAVIGASI MOBILE
-     ========================================================= */
-
-  const nav = $('#nav');
-
-  const burger = $('#burger');
-
-  const menu = (open) => {
-
-    if (!nav || !burger) return;
-
-    nav.classList.toggle(
-      'is-open',
-      open
-    );
-
-    burger.setAttribute(
-      'aria-expanded',
-      String(open)
-    );
-
-    burger.setAttribute(
-      'aria-label',
-      open ? 'Tutup menu' : 'Buka menu'
-    );
-
-  };
-
-  if (nav && burger) {
-
-    burger.addEventListener('click', () => {
-
-      menu(!nav.classList.contains('is-open'));
-
-    });
-
-    document.addEventListener('keydown', (event) => {
-
-      if (event.key === 'Escape') {
-
-        menu(false);
-
-      }
-
-    });
-
-  }
-
-
-  /* =========================================================
-     TAUTAN INTERNAL
-     ========================================================= */
-
-  $$('a[href^="#"]').forEach((anchor) => {
-
-    anchor.addEventListener('click', (event) => {
-
-      event.preventDefault();
-
-      menu(false);
-
-      if (anchor.dataset.day) {
-
-        setDay(Number(anchor.dataset.day));
-
-      }
-
-      const id = anchor.getAttribute('href');
-
-      if (id === '#top') {
-
-        window.scrollTo({
-
-          top: 0,
-
-          behavior: 'smooth'
-
-        });
-
-      } else {
-
-        const target = $(id);
-
-        if (target) {
-
-          target.scrollIntoView({
-
-            behavior: 'smooth'
-
-          });
-
-        }
-
-      }
-
-    });
-
-  });
-
-
-  /* =========================================================
-     BACK TO TOP
-     ========================================================= */
-
-  const toTop = $('#toTop');
-
-  if (toTop) {
-
-    toTop.addEventListener('click', () => {
-
-      window.scrollTo({
-
-        top: 0,
-
-        behavior: 'smooth'
-
-      });
-
-    });
-
-  }
-
-
-  /* =========================================================
-     SCROLL DAN NAVBAR
-     ========================================================= */
-
-  let ticking = false;
-
+  /* SCROLL */
   function onScroll() {
+    const scroll = window.scrollY;
 
-    if (ticking) return;
+    nav.classList.toggle('is-solid', scroll > 40);
+    $('#toTop').classList.toggle('show', scroll > 500);
 
-    ticking = true;
+    const items = $$('.item');
 
-    requestAnimationFrame(() => {
+    items.forEach((item) => {
+      const rect = item.getBoundingClientRect();
 
-      if (nav) {
-
-        nav.classList.toggle(
-          'is-solid',
-          window.scrollY > 24
-        );
-
+      if (rect.top < window.innerHeight * .7) {
+        item.classList.add('on');
       }
-
-      if (toTop) {
-
-        toTop.classList.toggle(
-          'show',
-          window.scrollY > 500
-        );
-
-      }
-
-      updateProgress();
-
-      ticking = false;
-
     });
-
   }
 
-  window.addEventListener('scroll', onScroll, {
-    passive: true
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  $('#toTop').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  window.addEventListener('resize', onScroll);
-
-
-  /* =========================================================
-     SCROLL REVEAL
-     ========================================================= */
-
+  /* REVEAL */
   if ('IntersectionObserver' in window) {
-
-    const observer = new IntersectionObserver(
-
-      (entries) => {
-
-        entries.forEach((entry) => {
-
-          if (entry.isIntersecting) {
-
-            entry.target.classList.remove('wait');
-
-            observer.unobserve(entry.target);
-
-          }
-
-        });
-
-      },
-
-      { threshold: .15 }
-
-    );
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove('wait');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .15 });
 
     $$('.reveal').forEach((element) => {
-
-      if (
-        element.getBoundingClientRect().top >
-        window.innerHeight
-      ) {
-
+      if (element.getBoundingClientRect().top > window.innerHeight) {
         element.classList.add('wait');
-
         observer.observe(element);
-
       }
-
     });
-
   }
 
+  /* CHECKLIST PERLENGKAPAN */
+  const gearItems = [
+    ['Kemeja hitam', 'shirt'],
+    ['Pakaian ganti', 'refresh-cw'],
+    ['Jaket atau hoodie', 'thermometer-snowflake'],
+    ['Peralatan mandi', 'shower-head'],
+    ['Handuk', 'bath'],
+    ['Sandal', 'footprints'],
+    ['Sepatu', 'footprints'],
+    ['Obat-obatan pribadi', 'pill'],
+    ['Alat ibadah', 'moon-star'],
+    ['Botol minum', 'cup-soda']
+  ];
 
-  /* =========================================================
-     INISIALISASI WEBSITE
-     ========================================================= */
+  const gearList = $('#gearList');
+  const packCount = $('#packCount');
+  const packFill = $('#packFill');
+  const packReset = $('#packReset');
 
+  let packed = [];
+
+  try {
+    packed = JSON.parse(localStorage.getItem('makrab-packed')) || [];
+  } catch (error) {
+    packed = [];
+  }
+
+  if (gearList && packCount && packFill && packReset) {
+    gearList.innerHTML = gearItems.map(([name, icon]) => `
+      <li>
+        <button class="gear__item" type="button"
+          data-name="${name}" aria-pressed="false">
+
+          <span class="card__icon">
+            <i data-lucide="${icon}"></i>
+          </span>
+
+          <span class="gear__name">
+            ${name}
+            <small>Wajib</small>
+          </span>
+
+          <span class="gear__tick">
+            <i data-lucide="check"></i>
+          </span>
+        </button>
+      </li>
+    `).join('');
+
+    function updatePack() {
+      const buttons = [...gearList.querySelectorAll('.gear__item')];
+
+      buttons.forEach((button) => {
+        button.setAttribute(
+          'aria-pressed',
+          String(packed.includes(button.dataset.name))
+        );
+      });
+
+      const count = buttons.filter((button) =>
+        packed.includes(button.dataset.name)
+      ).length;
+
+      packCount.textContent = count === gearItems.length
+        ? 'Semua siap. See you at the villa!'
+        : `${count} dari ${gearItems.length} sudah dikemas`;
+
+      packFill.style.width = `${count / gearItems.length * 100}%`;
+
+      const bar = packFill.parentElement;
+      bar.setAttribute('aria-valuemax', gearItems.length);
+      bar.setAttribute('aria-valuenow', count);
+
+      try {
+        localStorage.setItem('makrab-packed', JSON.stringify(packed));
+      } catch (error) {
+        // Checklist tetap berfungsi selama halaman terbuka.
+      }
+
+      icons();
+    }
+
+    gearList.addEventListener('click', (event) => {
+      const button = event.target.closest('.gear__item');
+      if (!button) return;
+
+      const name = button.dataset.name;
+
+      packed = packed.includes(name)
+        ? packed.filter((item) => item !== name)
+        : [...packed, name];
+
+      updatePack();
+    });
+
+    packReset.addEventListener('click', () => {
+      packed = [];
+      updatePack();
+    });
+
+    updatePack();
+  }
+
+  /* INISIALISASI */
   render();
-
   icons();
-
   onScroll();
-
   countdown();
 
-  // Countdown diperbarui setiap detik
   setInterval(countdown, 1000);
 
 })();
