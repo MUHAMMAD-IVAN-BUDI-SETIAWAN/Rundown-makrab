@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Rundown Makrab</title>
+
+  <meta name="claude:search" content="Rundown Malam Keakraban MAKRAB BERISIC 2027, 02–03 Januari 2027, poster festival musik hitam kuning.">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="nav" id="nav">
+    <div class="wrap nav__in">
+
+      <a class="brand" href="#top">
+        <span class="eq eq--mini" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        MAKRAB<b>27</b>
+      </a>
+
+      <nav class="nav__links" id="navLinks" aria-label="Navigasi utama">
+        <a href="#top">Home</a>
+        <a href="#rundown" data-day="1">Day 01</a>
+        <a href="#rundown" data-day="2">Day 02</a>
+        <a href="#outro">See You</a>
+      </nav>
+
+      <div class="nav__tools">
+
+        <button class="music" id="musicBtn" type="button" aria-pressed="false">
+    <span id="musicLabel">Musik Off</span>
+</button>
+
+        <button class="burger" id="burger" type="button"
+          aria-label="Buka menu"
+          aria-expanded="false"
+          aria-controls="navLinks">
+          <span></span>
+          <span></span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+
+  <!-- HERO SECTION -->
+  <main id="top">
+
+    <section class="hero">
+
+      <div class="wrap hero__in">
+
+        <div class="hero__copy">
+
+          <p class="date">
+            <i data-lucide="calendar-days"></i>
+            02–03 Januari 2027
+          </p>
+
+          <h1>
+            <span>RUNDOWN</span>
+            <span class="h1__yellow">MAKRAB</span>
+          </h1>
+
+          <p class="sub">#GA BERISIC GA ASIK.</p>
+
+          <p class="desc">
+            Satu perjalanan, banyak cerita, dan kebersamaan yang tidak terlupakan.
+          </p>
+
+          <div class="hero__actions">
+
+            <a class="btn" href="#rundown">
+              EXPLORE RUNDOWN
+              <i data-lucide="arrow-down"></i>
+            </a>
+
+            <div class="countdown" id="countdown" aria-live="off"></div>
+
+          </div>
+        </div>
+
+
+        <!-- VINYL RECORD -->
+        <div class="deck" id="deck" aria-hidden="true">
+
+          <div class="deck__ring"></div>
+
+          <div class="vinyl">
+            <div class="vinyl__label">
+              <strong>MAKRAB</strong>
+              <span>33⅓ · SIDE A/B</span>
+            </div>
+          </div>
+
+          <div class="arm">
+            <span></span>
+          </div>
+
+          <i data-lucide="music" class="note note--1"></i>
+          <i data-lucide="music-2" class="note note--2"></i>
+          <i data-lucide="speaker" class="note note--3"></i>
+
+        </div>
+
+      </div>
+
+      <div class="eq eq--hero" data-bars="64" aria-hidden="true"></div>
+
+    </section>
+
+
+    <!-- RUNNING TEXT -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track" id="marquee"></div>
+    </div>
+
+
+    <!-- RUNDOWN SECTION -->
+    <section class="rundown" id="rundown">
+
+      <div class="wrap">
+
+        <div class="head reveal">
+          <h2>THE LINE-UP</h2>
+          <p>Dua hari, 16 agenda. Ketuk kartu untuk melihat detailnya.</p>
+        </div>
+
+
+        <!-- DAY SWITCHER -->
+        <div class="tabs" role="tablist" aria-label="Pilih hari">
+
+          <button class="tab"
+            role="tab"
+            id="tab1"
+            aria-controls="panel"
+            aria-selected="true"
+            data-day="1"
+            type="button">
+
+            <span class="tab__disc" aria-hidden="true">A</span>
+
+            <span>
+              <strong>DAY 01</strong>
+              <small>Sabtu, 02 Januari 2027</small>
+            </span>
+
+          </button>
+
+
+          <button class="tab"
+            role="tab"
+            id="tab2"
+            aria-controls="panel"
+            aria-selected="false"
+            tabindex="-1"
+            data-day="2"
+            type="button">
+
+            <span class="tab__disc" aria-hidden="true">B</span>
+
+            <span>
+              <strong>DAY 02</strong>
+              <small>Minggu, 03 Januari 2027</small>
+            </span>
+
+          </button>
+
+        </div>
+
+
+        <!-- PROGRESS -->
+        <div class="progress" id="progress">
+
+          <div class="progress__text">
+            <span id="progLabel">Agenda 1 dari 8</span>
+            <span id="progNow"></span>
+          </div>
+
+          <div class="progress__bar"
+            id="progBar"
+            role="progressbar"
+            aria-label="Progres agenda"
+            aria-valuemin="0"
+            aria-valuemax="8"
+            aria-valuenow="1">
+          </div>
+
+        </div>
+
+
+        <!-- TIMELINE -->
+        <div id="panel" role="tabpanel" aria-labelledby="tab1">
+
+          <div class="dayhead" id="dayhead"></div>
+
+          <ol class="timeline" id="timeline"></ol>
+
+        </div>
+
+
+        <noscript>
+          <p>Aktifkan JavaScript untuk melihat rundown.</p>
+        </noscript>
+
+
+        <div class="switchnext">
+          <button class="btn btn--ghost" id="nextDay" type="button"></button>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="footer" id="outro">
+
+    <div class="eq eq--footer" data-bars="48" aria-hidden="true"></div>
+
+    <div class="wrap footer__in reveal">
+
+      <p class="footer__title">
+        MAKRAB <span>2027</span>
+      </p>
+
+      <p class="footer__tag">
+        Different Stories, One Family.
+      </p>
+
+      <p class="footer__bye">
+        See You at the Villa!
+      </p>
+
+    </div>
+
+  </footer>
+
+
+  <!-- BACK TO TOP -->
+  <button class="totop"
+    id="toTop"
+    type="button"
+    aria-label="Kembali ke atas">
+
+    <i data-lucide="arrow-up"></i>
+
+  </button>
+
+
+  <!-- BACKGROUND MUSIC -->
+ <!-- BACKGROUND MUSIC -->
+<audio
+    id="bgMusic"
+    src="./TORA%20MARS.mp3"
+    loop
+    preload="auto">
+</audio>
+
+
+  <!-- JAVASCRIPT LIBRARIES -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- MAIN JAVASCRIPT -->
+  <script src="script.js"></script>
+
+</body>
+</html>
