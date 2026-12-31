@@ -398,6 +398,7 @@
   /* CHECKLIST PERLENGKAPAN */
   const gearItems = [
     ['Kemeja hitam', 'shirt'],
+    ['Jilbab cream (khusus perempuan)', 'shirt'],
     ['Pakaian ganti', 'refresh-cw'],
     ['Jaket atau hoodie', 'thermometer-snowflake'],
     ['Peralatan mandi', 'shower-head'],
